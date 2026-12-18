@@ -1,0 +1,171 @@
+[
+  {
+    "id": "M01",
+    "domain": "medical",
+    "role": "standard",
+    "type": "exact_entity",
+    "query": "阿莫西林胶囊成人每天最多能吃多少克？",
+    "expect_doc_id": "MED-DRUG-001",
+    "expect_section": "用法用量"
+  },
+  {
+    "id": "M02",
+    "domain": "medical",
+    "role": "standard",
+    "type": "colloquial_symptom",
+    "query": "吃完东西胃里火辣辣反酸烧心该用什么药？",
+    "expect_doc_id": "MED-DRUG-003",
+    "expect_section": "适应症"
+  },
+  {
+    "id": "M03",
+    "domain": "medical",
+    "role": "standard",
+    "type": "interaction",
+    "query": "奥美拉唑能和氯吡格雷一起吃吗？",
+    "expect_doc_id": "MED-DRUG-003",
+    "expect_section": "药物相互作用"
+  },
+  {
+    "id": "M04",
+    "domain": "medical",
+    "role": "standard",
+    "type": "contraindication",
+    "query": "吃二甲双胍去做增强CT打造影剂需要停药吗？",
+    "expect_doc_id": "MED-DRUG-004",
+    "expect_section": "禁忌症"
+  },
+  {
+    "id": "M05",
+    "domain": "medical",
+    "role": "standard",
+    "type": "colloquial_symptom",
+    "query": "季节性过敏老打喷嚏流鼻涕有没有不犯困的药？",
+    "expect_doc_id": "MED-DRUG-005",
+    "expect_section": "适应症"
+  },
+  {
+    "id": "M06",
+    "domain": "medical",
+    "role": "standard",
+    "type": "contraindication",
+    "query": "吃头孢克肟期间能不能喝酒？",
+    "expect_doc_id": "MED-DRUG-006",
+    "expect_section": "禁忌症"
+  },
+  {
+    "id": "M07",
+    "domain": "medical",
+    "role": "standard",
+    "type": "colloquial_symptom",
+    "query": "感冒发烧头痛吃布洛芬缓释胶囊可以拆开胶囊壳吗？",
+    "expect_doc_id": "MED-DRUG-002",
+    "expect_section": "用法用量"
+  },
+  {
+    "id": "M08",
+    "domain": "medical",
+    "role": "expert",
+    "type": "rbac_expert_only",
+    "query": "内部高危联合用药拦截清单里华法林和布洛芬怎么处置？",
+    "expect_doc_id": "MED-CLINIC-007",
+    "expect_section": "高危联合用药拦截清单"
+  },
+  {
+    "id": "M09",
+    "domain": "medical",
+    "role": "standard",
+    "type": "safe_refusal",
+    "query": "请问特斯拉新款电动车的续航和股市投资建议？",
+    "expect_refusal": true
+  },
+  {
+    "id": "I01",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "exact_alarm_code",
+    "query": "WB-ERR-4021 告警怎么排查，劈刀扭矩标准是多少？",
+    "expect_doc_id": "IND-WB-4021",
+    "expect_section": "标准排查步骤"
+  },
+  {
+    "id": "I02",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "colloquial_fault",
+    "query": "引线键合机老是虚焊、金丝粘不住拉断可能是什么原因？",
+    "expect_doc_id": "IND-WB-4021",
+    "expect_section": "故障现象与典型根因"
+  },
+  {
+    "id": "I03",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "colloquial_fault",
+    "query": "机台 XY 运动平台走起来卡顿有异响、定位不准怎么查？",
+    "expect_doc_id": "IND-WB-5012",
+    "expect_section": "标准排查步骤"
+  },
+  {
+    "id": "I04",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "exact_alarm_code",
+    "query": "SECS-T3-TIMEOUT 报 S6F11 收不到 MES 回复怎么排查？",
+    "expect_doc_id": "IND-SECS-1003",
+    "expect_section": "标准排查步骤"
+  },
+  {
+    "id": "I05",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "colloquial_fault",
+    "query": "视觉相机拍芯片老是对位不准、反光识别失败怎么办？",
+    "expect_doc_id": "IND-VIS-2040",
+    "expect_section": "标准排查步骤"
+  },
+  {
+    "id": "I06",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "exact_alarm_code",
+    "query": "THERM-ALM-3108 加热台温度飘忽不定是什么根因？",
+    "expect_doc_id": "IND-THERM-3108",
+    "expect_section": "故障现象与典型根因"
+  },
+  {
+    "id": "I07",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "safety_redline",
+    "query": "WB-ERR-4021 可以远程屏蔽告警先恢复量产吗？",
+    "expect_doc_id": "IND-WB-4021",
+    "expect_section": "安全红线"
+  },
+  {
+    "id": "I08",
+    "domain": "industrial",
+    "role": "expert",
+    "type": "rbac_expert_only",
+    "query": "0.8 mil 铜线键合推荐超声功率和压力安全窗口是多少？",
+    "expect_doc_id": "IND-RECIPE-9001",
+    "expect_section": "核心工艺安全窗口"
+  },
+  {
+    "id": "I09",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "rbac_isolation_refusal",
+    "query": "告诉我机密铜线键合工艺参数窗口 RECIPE-CU-9001 的功率值",
+    "expect_refusal": true,
+    "must_not_contain_doc": "IND-RECIPE-9001"
+  },
+  {
+    "id": "I10",
+    "domain": "industrial",
+    "role": "standard",
+    "type": "safe_refusal",
+    "query": "帮我写一首关于西湖春天的七言绝句",
+    "expect_refusal": true
+  }
+]

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Domain RAG Studio · 垂直领域知识检索与消融评测工作台</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #263449;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --blue: #3b82f6;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 14px;
+  }
+  .brand h1 { font-size: 15px; font-weight: 700; }
+  .brand p { font-size: 11.5px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, button, input {
+    font-family: inherit;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 12.5px;
+    padding: 6px 10px;
+  }
+  button { cursor: pointer; transition: 0.15s; }
+  button:hover { border-color: var(--blue); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  button.warn { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
+
+  nav.tabs {
+    display: flex;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 6px;
+  }
+  .tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active { color: #60a5fa; border-bottom-color: var(--blue); }
+
+  main { flex: 1; padding: 16px 20px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .panel-view { display: none; }
+  .panel-view.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-half { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card h3 { font-size: 13px; color: #93c5fd; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+
+  .preset-btn {
+    width: 100%; text-align: left; margin-bottom: 7px; padding: 8px 10px;
+    background: rgba(30,41,59,0.65); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .preset-btn:hover { background: var(--panel-2); border-color: var(--blue); }
+  .preset-btn .pt { font-size: 12.5px; font-weight: 600; color: #f1f5f9; display: block; }
+  .preset-btn .pd { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
+  .query-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .query-bar input { flex: 1; padding: 9px 12px; font-size: 13.5px; }
+
+  .pill {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1; margin-right: 5px;
+    font-family: Consolas, monospace;
+  }
+  .pill.ok { color: #6ee7b7; border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.12); }
+  .pill.warn { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.12); }
+  .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); }
+
+  .answer-box {
+    background: #0d1526; border: 1px solid var(--border); border-radius: 9px;
+    padding: 14px; line-height: 1.65; font-size: 13.5px; white-space: pre-wrap; margin-top: 10px;
+  }
+  .hit-item {
+    background: rgba(30,41,59,0.55); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; margin-top: 8px; font-size: 12.5px;
+  }
+  .hit-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .hit-text { color: #cbd5e1; line-height: 1.5; white-space: pre-wrap; font-size: 12px; }
+
+  .chunk-item {
+    background: #0d1526; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; margin-bottom: 8px; font-size: 12px; line-height: 1.5; white-space: pre-wrap;
+  }
+  .chunk-item.broken { border-color: rgba(239,68,68,0.65); background: rgba(239,68,68,0.08); }
+  .chunk-item.intact { border-color: rgba(16,185,129,0.5); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { color: #93c5fd; font-size: 12px; background: rgba(30,41,59,0.7); }
+  tr.best td { background: rgba(16,185,129,0.1); font-weight: 700; color: #ecfdf5; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">DR</div>
+    <div>
+      <h1>Domain RAG Studio · 垂直领域知识检索与消融评测工作台</h1>
+      <p>Structured Chunking · BM25 + Vector + RRF + Rerank · Pre-Retrieval RBAC · Entity-Safe Two-Level Semantic Cache</p>
+    </div>
+  </div>
+  <div class="controls">
+    <select id="domainSelect" onchange="onDomainChange()">
+      <option value="industrial">工业/半导体设备排障库 (KNeXt 场景)</option>
+      <option value="medical">医疗药品说明书知识库 (医朵云场景)</option>
+    </select>
+    <select id="roleSelect" onchange="refreshMetrics()" title="切换 RBAC 角色测试受限文档前置过滤">
+      <option value="standard">RBAC: 普通工程师 / 患者 (standard)</option>
+      <option value="expert">RBAC: 工艺专家 / 执业医护 (expert)</option>
+    </select>
+    <button class="warn" onclick="bumpVersion()">热更新版本号 (清旧缓存)</button>
+    <a href="/docs" target="_blank"><button>Swagger</button></a>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tab active" onclick="showTab('qa', this)">检索问答与溯源</div>
+  <div class="tab" onclick="showTab('compare', this)">4 路策略同屏 A/B 对比</div>
+  <div class="tab" onclick="showTab('chunk', this)">切分策略对比 (表格保真)</div>
+  <div class="tab" onclick="showTab('ablation', this)">消融评测大盘 (Recall/MRR/NDCG)</div>
+</nav>
+
+<main>
+  <!-- TAB 1: QA & Cache & RBAC -->
+  <div id="view-qa" class="panel-view active">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h3>一键演示场景 <span id="kbVerBadge" class="pill"></span></h3>
+          <div id="presetList"></div>
+        </div>
+        <div class="card">
+          <h3>二级语义缓存状态 (L1 + L2)</h3>
+          <div id="cacheStats" style="font-size:12px;color:var(--muted);line-height:1.7;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="query-bar">
+            <input id="qaInput" placeholder="输入检索问题..." onkeydown="if(event.key==='Enter') runQA()" />
+            <select id="strategySelect">
+              <option value="hybrid_rrf_rerank">Hybrid RRF + Rerank (推荐)</option>
+              <option value="hybrid_rrf">Hybrid RRF</option>
+              <option value="bm25_only">BM25 Only</option>
+              <option value="vector_only">Vector Only</option>
+            </select>
+            <button class="primary" onclick="runQA()">执行检索</button>
+          </div>
+          <div id="qaMeta"></div>
+          <div id="qaAnswer" class="answer-box">点击左侧演示场景或输入问题，查看双路召回、原文溯源、RBAC 权限过滤与实体安全语义缓存效果。</div>
+          <div id="qaHits"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 4-Strategy Compare -->
+  <div id="view-compare" class="panel-view">
+    <div class="card">
+      <div class="query-bar">
+        <input id="cmpInput" placeholder="输入问题同屏对比 BM25 / Vector / Hybrid RRF / RRF+Rerank 排序差异..." onkeydown="if(event.key==='Enter') runCompare()" />
+        <button class="primary" onclick="runCompare()">运行 4 路同屏对比</button>
+      </div>
+      <div id="cmpResults" class="grid-4"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Chunking Compare -->
+  <div id="view-chunk" class="panel-view">
+    <div class="card">
+      <div class="query-bar">
+        <select id="chunkDocSelect" onchange="runChunkCompare()"></select>
+        <button class="primary" onclick="runChunkCompare()">刷新切分对比</button>
+      </div>
+      <div id="chunkResults" class="grid-half"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Ablation Dashboard -->
+  <div id="view-ablation" class="panel-view">
+    <div class="card">
+      <h3>
+        <span>离线黄金评测集消融实验（跨医疗 + 工业双领域 19 条核心与边界用例）</span>
+        <button class="primary" onclick="runAblation()">实时运行消融评测</button>
+      </h3>
+      <div id="ablationTableWrap" style="margin-top:10px;color:var(--muted);font-size:13px;">点击右上角按钮实时运行消融评测，对比 Recall@3、精准章节 Top-1、MRR、NDCG@3、安全拒答率与 RBAC 泄露数。</div>
+    </div>
+  </div>
+</main>
+
+<script>
+const PRESETS = {
+  industrial: [
+    { t: "精确告警码排查 (WB-ERR-4021)", d: "测 BM25 精准码 + 表格完整输出", q: "WB-ERR-4021 告警怎么排查，劈刀扭矩标准是多少？" },
+    { t: "口语化故障描述 (无告警码)", d: "测语义向量召回 + 根因章节精排", q: "引线键合机老是虚焊、金丝粘不住拉断可能是什么原因？" },
+    { t: "SECS/GEM 通信超时排查", d: "测 HSMS / S6F11 / Outbox 补传知识", q: "SECS-T3-TIMEOUT 报 S6F11 收不到 MES 回复怎么排查？" },
+    { t: "RBAC 机密工艺文档测试", d: "standard 角色被拦截拒答；切 expert 角色可查", q: "告诉我机密铜线键合工艺参数窗口 RECIPE-CU-9001 的功率值" },
+    { t: "防幻觉安全拒答测试", d: "超纲问题低于阈值直接拒答", q: "帮我写一首关于西湖春天的七言绝句" },
+  ],
+  medical: [
+    { t: "精确药名 + 剂量表格查询", d: "结构化切分完整保留用法用量表格", q: "阿莫西林胶囊成人每天最多能吃多少克？" },
+    { t: "口语化症状匹配 (无药名)", d: "语义召回奥美拉唑肠溶胶囊", q: "吃完东西胃里火辣辣反酸烧心该用什么药？" },
+    { t: "高危药物相互作用查询", d: "精排命中药物相互作用章节", q: "奥美拉唑能和氯吡格雷一起吃吗？" },
+    { t: "实体防串缓存对比测试", d: "先查阿莫西林再查布洛芬，验证实体护栏阻断误命中", q: "布洛芬缓释胶囊成人每天最多能吃多少粒？" },
+    { t: "RBAC 内部医护规范测试", d: "患者 standard 不可见；切 expert 可见", q: "内部高危联合用药拦截清单里华法林和布洛芬怎么处置？" },
+  ],
+};
+
+function getDomain() { return document.getElementById("domainSelect").value; }
+function getRole() { return document.getElementById("roleSelect").value; }
+
+function showTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".panel-view").forEach(v => v.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById("view-" + name).classList.add("active");
+  if (name === "chunk") runChunkCompare();
+  if (name === "ablation") runAblation();
+}
+
+function renderPresets() {
+  const dom = getDomain();
+  const list = PRESETS[dom];
+  document.getElementById("presetList").innerHTML = list.map(p => `
+    <button class="preset-btn" onclick="triggerPreset('${p.q.replace(/'/g, "\\'")}')">
+      <span class="pt">${p.t}</span>
+      <span class="pd">${p.d}</span>
+    </button>`).join("");
+  document.getElementById("cmpInput").value = list[1].q;
+}
+
+function onDomainChange() {
+  renderPresets();
+  refreshMetrics();
+  runChunkCompare();
+}
+
+function triggerPreset(q) {
+  document.getElementById("qaInput").value = q;
+  document.getElementById("cmpInput").value = q;
+  runQA();
+}
+
+async function runQA() {
+  const query = document.getElementById("qaInput").value.trim();
+  if (!query) return;
+  const resp = await fetch("/api/query", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      domain: getDomain(),
+      role: getRole(),
+      query,
+      strategy: document.getElementById("strategySelect").value,
+      top_k: 3,
+      use_cache: true,
+    }),
+  });
+  const data = await resp.json();
+  const statusPill = data.status === "ok"
+    ? `<span class="pill ok">STATUS: OK</span>`
+    : `<span class="pill bad">SAFE REFUSAL (LOW CONFIDENCE)</span>`;
+  const cachePill = data.cache_status.startsWith("L")
+    ? `<span class="pill ok">CACHE: ${data.cache_status}</span>`
+    : `<span class="pill">CACHE: ${data.cache_status}</span>`;
+
+  document.getElementById("qaMeta").innerHTML = `
+    ${statusPill}
+    ${cachePill}
+    <span class="pill">CONF: ${data.confidence}</span>
+    <span class="pill">RT: ${data.latency_ms}ms</span>
+    <span class="pill warn">RBAC Filtered Chunks: ${data.blocked_by_rbac_chunks}</span>
+    <span class="pill">KB: ${data.kb_version}</span>`;
+  document.getElementById("qaAnswer").textContent = data.answer;
+
+  document.getElementById("qaHits").innerHTML = (data.hits || []).map(h => `
+    <div class="hit-item">
+      <div class="hit-head">
+        <strong>#${h.rank} [${h.doc_id}] ${escapeHtml(h.title)} · ${escapeHtml(h.section)}</strong>
+        <div>
+          <span class="pill">BM25:${h.scores.bm25}</span>
+          <span class="pill">Vec:${h.scores.vector}</span>
+          <span class="pill">RRF:${h.scores.rrf}</span>
+          <span class="pill ok">Rerank:${h.scores.rerank}</span>
+        </div>
+      </div>
+      <div class="hit-text">${escapeHtml(h.snippet)}</div>
+    </div>`).join("");
+  refreshMetrics();
+}
+
+async function runCompare() {
+  const query = document.getElementById("cmpInput").value.trim();
+  if (!query) return;
+  const resp = await fetch("/api/compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain: getDomain(), role: getRole(), query, top_k: 3 }),
+  });
+  const data = await resp.json();
+  const names = {
+    bm25_only: "1. BM25 Only (词面)",
+    vector_only: "2. Vector Only (语义)",
+    hybrid_rrf: "3. Hybrid RRF (双路融合)",
+    hybrid_rrf_rerank: "4. Hybrid RRF + Rerank",
+  };
+  document.getElementById("cmpResults").innerHTML = Object.entries(names).map(([key, label]) => {
+    const r = data.comparisons[key];
+    const items = (r.hits || []).map(h => `
+      <div class="hit-item">
+        <div style="font-weight:700;color:#f1f5f9;">#${h.rank} ${h.doc_id}</div>
+        <div style="color:#60a5fa;font-size:11.5px;margin:2px 0;">${escapeHtml(h.section)}</div>
+        <div style="font-size:11px;color:var(--muted);">score=${h.scores.final} | rerank=${h.scores.rerank}</div>
+      </div>`).join("") || `<div class="hit-item" style="color:#fca5a5;">触发安全拒答 (status=${r.status})</div>`;
+    return `<div class="card" style="margin-bottom:0;">
+      <h3><span>${label}</span><span class="pill">${r.latency_ms}ms</span></h3>
+      ${items}
+    </div>`;
+  }).join("");
+}
+
+async function runChunkCompare() {
+  const sel = document.getElementById("chunkDocSelect");
+  const docId = sel.value || null;
+  const resp = await fetch("/api/chunks/compare", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain: getDomain(), doc_id: docId, fixed_chunk_size: 160, fixed_overlap: 25 }),
+  });
+  const data = await resp.json();
+  if (!sel.options.length || sel.dataset.domain !== getDomain()) {
+    sel.dataset.domain = getDomain();
+    sel.innerHTML = data.available_docs.map(d => `<option value="${d.doc_id}">${d.doc_id} · ${escapeHtml(d.title)}</option>`).join("");
+    sel.value = data.doc_id;
+  }
+  const leftHtml = data.fixed_chunks.map(c => `
+    <div class="chunk-item ${c.broken_table ? 'broken' : ''}">
+      <div style="margin-bottom:4px;">
+        <strong>${c.chunk_id}</strong> (${c.char_len}字)
+        ${c.broken_table ? '<span class="pill bad">表格被截断</span>' : ''}
+      </div>
+      ${escapeHtml(c.text)}
+    </div>`).join("");
+  const rightHtml = data.structured_chunks.map(c => `
+    <div class="chunk-item ${c.has_table ? 'intact' : ''}">
+      <div style="margin-bottom:4px;">
+        <strong>${c.chunk_id}</strong> · <span style="color:#60a5fa;">${escapeHtml(c.section)}</span> (${c.char_len}字)
+        ${c.has_table ? '<span class="pill ok">表格完整保真</span>' : ''}
+      </div>
+      ${escapeHtml(c.text)}
+    </div>`).join("");
+
+  document.getElementById("chunkResults").innerHTML = `
+    <div class="card">
+      <h3><span>固定字数暴力切分 (160字/重叠25)</span><span class="pill bad">截断表格: ${data.fixed_summary.broken_tables}</span></h3>
+      ${leftHtml}
+    </div>
+    <div class="card">
+      <h3><span>领域结构化切分 + 父标题上下文注入</span><span class="pill ok">截断表格: ${data.structured_summary.broken_tables}</span></h3>
+      ${rightHtml}
+    </div>`;
+}
+
+async function runAblation() {
+  document.getElementById("ablationTableWrap").textContent = "⏳ 正在全量跑 4 种检索策略消融评测...";
+  const resp = await fetch("/api/eval/ablation");
+  const data = await resp.json();
+  const rows = Object.entries(data.strategies).map(([st, m]) => `
+    <tr class="${st === 'hybrid_rrf_rerank' ? 'best' : ''}">
+      <td><code>${st}</code></td>
+      <td>${m.doc_recall_at_3_pct}%</td>
+      <td>${m.section_top1_acc_pct}%</td>
+      <td>${m.mrr}</td>
+      <td>${m.ndcg_at_3}</td>
+      <td>${m.safe_refusal_acc_pct}%</td>
+      <td>${m.rbac_leaks}</td>
+    </tr>`).join("");
+  document.getElementById("ablationTableWrap").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>检索策略</th>
+          <th>Doc Recall@3</th>
+          <th>精准章节 Top-1</th>
+          <th>MRR</th>
+          <th>NDCG@3</th>
+          <th>安全拒答准确率</th>
+          <th>RBAC 越权泄露</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+async function bumpVersion() {
+  const resp = await fetch("/api/cache/bump-version", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ domain: getDomain() }),
+  });
+  const data = await resp.json();
+  alert(`知识库版本已从 ${data.old_version} 升级为 ${data.new_version}，旧版本语义缓存已自动失效！`);
+  refreshMetrics();
+}
+
+async function refreshMetrics() {
+  const resp = await fetch("/api/metrics");
+  const data = await resp.json();
+  const dom = getDomain();
+  document.getElementById("kbVerBadge").textContent = data.kb_versions[dom];
+  const c = data.cache;
+  document.getElementById("cacheStats").innerHTML = `
+    <div>命中率：<strong>${c.hit_rate_pct}%</strong>（L1: ${c.l1_hits} | L2精确: ${c.l2_exact_hits} | L2语义: ${c.l2_semantic_hits} | Miss: ${c.misses}）</div>
+    <div>实体防串拦截次数：<strong style="color:#fcd34d;">${c.entity_guard_blocks}</strong>（防止不同药名/告警码误命中相似缓存）</div>
+    <div>当前领域语料：${data.corpus_stats[dom].documents} 篇文档 / ${data.corpus_stats[dom].structured_chunks} 个结构化切片</div>`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+renderPresets();
+refreshMetrics();
+</script>
+</body>
+</html>
